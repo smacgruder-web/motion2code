@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peculiar AI Labs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block&text=PECULIARLABSBUSINESSO" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #070A0C; overflow: hidden }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  text { font-family: 'Inter', sans-serif; text-rendering: geometricPrecision }
+</style>
+</head>
+<body>
+<!--
+  Contract (motion2code):
+  - stage 1080x1920 portrait, 10 s loop
+  - window.anim = { tl, duration, seek(t), play(from), pause() }
+  - ?t= freezes, ?external=1 no autoplay; data-ready once fonts + frame 0
+  - GSAP single clock; seeded particles; draw(t) closed sinusoid
+  Palette from still: #070A0C / #1B2326 / #F7F8F9 + teal #2EDBD5 / coral #F0907A / grey #C2C8C9
+-->
+<svg id="stage" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="frame"><rect width="1080" height="1920"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect id="bg" width="1080" height="1920" fill="#070A0C"/>
+
+    <!-- soft vignette panels (flat, no gradients) -->
+    <rect x="0" y="0" width="1080" height="420" fill="#1B2326" opacity="0.35"/>
+    <rect x="0" y="1500" width="1080" height="420" fill="#1B2326" opacity="0.35"/>
+
+    <!-- particle field (filled in build) -->
+    <g id="particles" fill="#F7F8F9"></g>
+
+    <!-- mark: cube lattice (11 nodes) -->
+    <g id="mark" transform="translate(540 720)">
+      <g id="edges" fill="none" stroke="#C2C8C9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></g>
+      <g id="nodes"></g>
+      <g id="spine"></g>
+    </g>
+
+    <!-- wordmark -->
+    <g id="type" text-anchor="middle">
+      <text id="word-peculiar" x="540" y="1120" fill="#F7F8F9" font-size="72" font-weight="800" letter-spacing="10">PECULIAR</text>
+      <text id="word-ailabs" x="540" y="1195" fill="#C2C8C9" font-size="36" font-weight="600" letter-spacing="14">AI LABS</text>
+      <g id="tagline" font-size="22" font-weight="600" letter-spacing="6">
+        <text id="tag-business" x="400" y="1270" fill="#2EDBD5" text-anchor="end">BUSINESS</text>
+        <text id="tag-ai" x="540" y="1270" fill="#F7F8F9" text-anchor="middle">AI</text>
+        <text id="tag-os" x="680" y="1270" fill="#F0907A" text-anchor="start">OS</text>
+      </g>
+    </g>
+
+    <!-- footer pills -->
+    <g id="pills" fill="#C2C8C9">
+      <circle class="pill" cx="500" cy="1760" r="6"/>
+      <circle class="pill" cx="540" cy="1760" r="6"/>
+      <circle class="pill" cx="580" cy="1760" r="6"/>
+    </g>
+  </g>
+</svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(() => {
+'use strict';
+const DUR = 10;
+const C = {
+  bg: '#070A0C', panel: '#1B2326', white: '#F7F8F9',
+  teal: '#2EDBD5', coral: '#F0907A', grey: '#C2C8C9'
+};
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const f2 = v => v.toFixed(2);
+
+/* seeded PRNG — no Math.random at draw time */
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(42);
+
+/* ---------- lattice geometry (11 nodes) ----------
+   0..5 outer hex · 6 center · 7/8 diagonal cross midpoints · 9/10 spine
+*/
+const R = 118;
+const HEX = [0, 1, 2, 3, 4, 5].map(i => {
+  const a = -Math.PI / 2 + i * Math.PI / 3;
+  return [Math.cos(a) * R, Math.sin(a) * R];
+});
+const NODES = [
+  HEX[0], HEX[1], HEX[2], HEX[3], HEX[4], HEX[5],
+  [0, 0],
+  [(HEX[5][0] + HEX[2][0]) / 2, (HEX[5][1] + HEX[2][1]) / 2],
+  [(HEX[1][0] + HEX[4][0]) / 2, (HEX[1][1] + HEX[4][1]) / 2],
+  [0, -R * 0.5],
+  [0, R * 0.5]
+];
+const EDGES = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], // outer hex
+  [5, 2], [1, 4],                                 // diagonal crosshatch
+  [0, 9], [9, 6], [6, 10], [10, 3],               // 3-dot spine path
+  [7, 6], [8, 6]                                  // cross to center
+];
+
+const nodeEls = [];
+const edgeEls = [];
+const spineDots = [];
+
+function buildLattice() {
+  const edgesG = $('edges');
+  const nodesG = $('nodes');
+  const spineG = $('spine');
+  EDGES.forEach(([a, b], i) => {
+    const [x1, y1] = NODES[a], [x2, y2] = NODES[b];
+    edgeEls.push(el('line', {
+      x1: f2(x1), y1: f2(y1), x2: f2(x2), y2: f2(y2),
+      opacity: '0.85'
+    }, edgesG));
+  });
+  NODES.forEach((p, i) => {
+    const isSpine = i === 6 || i === 9 || i === 10;
+    const r = isSpine ? 5.5 : (i < 6 ? 4.2 : 3.6);
+    const fill = isSpine ? C.white : C.grey;
+    const n = el('circle', { cx: f2(p[0]), cy: f2(p[1]), r: f2(r), fill }, nodesG);
+    nodeEls.push(n);
+    if (isSpine) spineDots.push(n);
+  });
+}
+
+/* ---------- particles along a bezier sweep ---------- */
+const PART_N = 96;
+const parts = [];
+
+function bezier(p0, p1, p2, p3, u) {
+  const t = clamp(u), mt = 1 - t;
+  const x = mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0];
+  const y = mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1];
+  return [x, y];
+}
+
+/* arc sweeping behind / through the mark */
+const BZ = {
+  p0: [-420, 220],
+  p1: [-180, -280],
+  p2: [180, -300],
+  p3: [440, 200]
+};
+
+function buildParticles() {
+  const g = $('particles');
+  for (let i = 0; i < PART_N; i++) {
+    const u0 = i / PART_N;
+    const [bx, by] = bezier(BZ.p0, BZ.p1, BZ.p2, BZ.p3, u0);
+    const jitterR = 8 + rnd() * 42;
+    const jitterA = rnd() * Math.PI * 2;
+    const phase = rnd();
+    const amp = 8 + rnd() * 22;
+    const size = 1.6 + rnd() * 3.4;
+    const tealish = rnd() > 0.65;
+    const coralish = !tealish && rnd() > 0.7;
+    const fill = tealish ? C.teal : (coralish ? C.coral : C.white);
+    const c = el('circle', {
+      cx: f2(540 + bx), cy: f2(720 + by), r: f2(size), fill, opacity: '0'
+    }, g);
+    parts.push({
+      el: c, u0, phase, amp, size,
+      jx: Math.cos(jitterA) * jitterR,
+      jy: Math.sin(jitterA) * jitterR,
+      baseOp: 0.35 + rnd() * 0.55
+    });
+  }
+}
+
+/* ---------- draw(t): pure, closed over DUR ---------- */
+function draw(t) {
+  const u = ((t % DUR) + DUR) % DUR;
+  const ang = (u / DUR) * Math.PI * 2; // closed sinusoid period = DUR
+
+  // mark: breathe + yaw (closed over DUR)
+  const breathe = 1 + 0.08 * Math.sin(ang);
+  const yaw = 12 * Math.sin(ang);
+  const lift = 28 * Math.sin(ang);
+  $('mark').setAttribute('transform',
+    `translate(540 ${f2(720 + lift)}) rotate(${f2(yaw)}) scale(${breathe.toFixed(4)})`);
+
+  // edge pulse
+  edgeEls.forEach((e, i) => {
+    const ph = (i / edgeEls.length) * Math.PI * 2;
+    const op = 0.35 + 0.55 * Math.sin(ang + ph);
+    e.setAttribute('opacity', op.toFixed(3));
+    e.setAttribute('stroke', (i % 3 === 0) ? mixHex(C.teal, C.grey, 0.5 + 0.5 * Math.sin(ang + ph)) : C.grey);
+  });
+
+  // spine accent teal↔coral
+  const spineMix = 0.5 + 0.5 * Math.sin(ang);
+  const spineColor = mixHex(C.teal, C.coral, spineMix);
+  spineDots.forEach((d, i) => {
+    d.setAttribute('fill', spineColor);
+    const sr = 5.5 + 3.2 * Math.sin(ang + i);
+    d.setAttribute('r', Math.max(3, sr).toFixed(2));
+  });
+
+  // outer nodes scale with phase offset
+  nodeEls.forEach((n, i) => {
+    if (i === 6 || i === 9 || i === 10) return;
+    const sr = (i < 6 ? 4.2 : 3.6) * (1 + 0.35 * Math.sin(ang + i * 0.7));
+    n.setAttribute('r', sr.toFixed(2));
+    n.setAttribute('fill', i % 2 === 0 ? C.white : C.grey);
+  });
+
+  // particles: travel along arc with closed phase (half-period shift so mid ≠ open)
+  parts.forEach(p => {
+    const travel = (p.u0 + u / DUR) % 1;
+    const [bx, by] = bezier(BZ.p0, BZ.p1, BZ.p2, BZ.p3, travel);
+    const ox = p.jx + p.amp * Math.sin(ang + p.phase * Math.PI * 2);
+    const oy = p.jy + p.amp * Math.cos(ang + p.phase * Math.PI * 2);
+    p.el.setAttribute('cx', f2(540 + bx + ox));
+    p.el.setAttribute('cy', f2(720 + by + oy));
+    const edgeFade = Math.sin(travel * Math.PI);
+    const flicker = 0.7 + 0.3 * Math.sin(ang * 3 + p.phase * 6);
+    p.el.setAttribute('opacity', (p.baseOp * edgeFade * flicker).toFixed(3));
+    p.el.setAttribute('r', (p.size * (1 + 0.4 * Math.sin(ang + p.phase * 4))).toFixed(2));
+  });
+
+  // type: tracking + tagline color cycle + vertical drift
+  const track = 10 + 4 * Math.sin(ang);
+  $('word-peculiar').setAttribute('letter-spacing', track.toFixed(2));
+  $('word-peculiar').setAttribute('y', f2(1120 + 10 * Math.sin(ang)));
+  $('word-ailabs').setAttribute('y', f2(1195 + 8 * Math.sin(ang + 0.4)));
+  const tagMix = 0.5 + 0.5 * Math.sin(ang + 0.7);
+  $('tag-business').setAttribute('fill', mixHex(C.teal, C.coral, tagMix));
+  $('tag-os').setAttribute('fill', mixHex(C.coral, C.teal, tagMix));
+  $('tag-ai').setAttribute('opacity', (0.55 + 0.45 * Math.sin(ang * 2)).toFixed(3));
+  $('type').setAttribute('opacity', (0.85 + 0.15 * Math.sin(ang)).toFixed(3));
+
+  // footer pills cascade
+  document.querySelectorAll('#pills .pill').forEach((c, i) => {
+    const s = 1 + 0.55 * Math.sin(ang + i * 2.1);
+    c.setAttribute('r', (6 * s).toFixed(2));
+    c.setAttribute('opacity', (0.35 + 0.55 * Math.sin(ang + i * 2.1)).toFixed(3));
+    c.setAttribute('fill', i === 1 ? mixHex(C.teal, C.coral, 0.5 + 0.5 * Math.sin(ang)) : C.grey);
+  });
+}
+
+function mixHex(a, b, p) {
+  const parse = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [ar, ag, ab] = parse(a), [br, bg, bb] = parse(b);
+  const hex = v => Math.round(lerp(v[0], v[1], p)).toString(16).padStart(2, '0');
+  return `#${hex([ar, br])}${hex([ag, bg])}${hex([ab, bb])}`;
+}
+
+/* ---------- clock ---------- */
+const clock = { t: 0 };
+const tl = gsap.timeline({ paused: true, repeat: -1 });
+
+function build() {
+  buildLattice();
+  buildParticles();
+  tl.fromTo(clock, { t: 0 }, {
+    t: DUR, duration: DUR, ease: 'none',
+    onUpdate: () => draw(clock.t)
+  });
+}
+
+window.anim = {
+  tl, duration: DUR,
+  seek(t) {
+    t = Math.min(DUR, Math.max(0, t));
+    tl.pause();
+    tl.time(t, false);
+    clock.t = t;
+    draw(t);
+  },
+  play(from = 0) { tl.time(from); tl.play(); },
+  pause() { tl.pause(); }
+};
+
+const qs = new URLSearchParams(location.search);
+const fontsReady = Promise.race([
+  Promise.all([
+    document.fonts.load('800 72px "Inter"', 'PECULIAR'),
+    document.fonts.load('600 36px "Inter"', 'AI LABS'),
+    document.fonts.ready
+  ]),
+  new Promise(r => setTimeout(r, 4000))
+]);
+fontsReady.then(() => {
+  build();
+  anim.seek(0);
+  if (qs.has('t')) anim.seek(parseFloat(qs.get('t')));
+  else if (!qs.has('external')) tl.play(0);
+  document.documentElement.dataset.ready = '1';
+});
+})();
+</script>
+</body>
+</html>
