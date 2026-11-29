@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peculiar AI Labs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Michroma&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#070A0C;overflow:hidden}
+  svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  text{font-family:'Inter',system-ui,sans-serif;text-rendering:geometricPrecision}
+  #word text{font-family:'Michroma','Inter',system-ui,sans-serif;font-weight:400}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="frame"><rect width="1080" height="1920"/></clipPath></defs>
+  <g clip-path="url(#frame)">
+    <rect id="bg" width="1080" height="1920" fill="#070A0C"/>
+    <g id="particles"></g>
+
+    <!-- logo : cube / network around its own origin -->
+    <g id="logo" transform="translate(540 340)">
+      <g id="edges" fill="none" stroke-linecap="round">
+        <!-- outer hex -->
+        <path id="hex" d="M0 -135 L125 -105 L125 100 L0 135 L-125 100 L-125 -105 Z" stroke="#8A9496" stroke-width="3" opacity="0.95"/>
+        <!-- left (teal) -->
+        <g stroke="#2EDBD5" stroke-width="3">
+          <line id="e-l1" x1="-125" y1="-105" x2="-125" y2="-30"/>
+          <line id="e-l2" x1="-125" y1="-30"  x2="-125" y2="35"/>
+          <line id="e-l3" x1="-125" y1="35"   x2="-125" y2="100"/>
+          <line id="e-l1c" x1="-125" y1="-105" x2="0" y2="-65"/>
+          <line id="e-l2c" x1="-125" y1="-30"  x2="0" y2="-65"/>
+          <line id="e-l2m" x1="-125" y1="-30"  x2="0" y2="10"/>
+          <line id="e-l3m" x1="-125" y1="35"   x2="0" y2="10"/>
+          <line id="e-l4b" x1="-125" y1="100"  x2="0" y2="135"/>
+          <line id="e-l4m" x1="-125" y1="100"  x2="0" y2="10"/>
+        </g>
+        <!-- right (coral) -->
+        <g stroke="#F0907A" stroke-width="3">
+          <line id="e-r1" x1="125" y1="-105" x2="125" y2="-30"/>
+          <line id="e-r2" x1="125" y1="-30"  x2="125" y2="35"/>
+          <line id="e-r3" x1="125" y1="35"   x2="125" y2="100"/>
+          <line id="e-r1c" x1="125" y1="-105" x2="0" y2="-65"/>
+          <line id="e-r2c" x1="125" y1="-30"  x2="0" y2="-65"/>
+          <line id="e-r2m" x1="125" y1="-30"  x2="0" y2="10"/>
+          <line id="e-r3m" x1="125" y1="35"   x2="0" y2="10"/>
+          <line id="e-r4b" x1="125" y1="100"  x2="0" y2="135"/>
+          <line id="e-r4m" x1="125" y1="100"  x2="0" y2="10"/>
+        </g>
+        <!-- spine greys -->
+        <g stroke="#B9BFC0" stroke-width="3">
+          <line x1="0" y1="-135" x2="0" y2="-65"/>
+          <line x1="0" y1="-65" x2="0" y2="10"/>
+          <line x1="0" y1="10" x2="0" y2="135"/>
+        </g>
+      </g>
+      <g id="nodes" stroke="#070A0C" stroke-width="2">
+        <g id="n-teal" fill="#2EDBD5">
+          <circle id="L1" cx="-125" cy="-105" r="14"/>
+          <circle id="L2" cx="-125" cy="-30"  r="14"/>
+          <circle id="L3" cx="-125" cy="35"   r="14"/>
+          <circle id="L4" cx="-125" cy="100"  r="14"/>
+        </g>
+        <g id="n-coral" fill="#F0907A">
+          <circle id="R1" cx="125" cy="-105" r="14"/>
+          <circle id="R2" cx="125" cy="-30"  r="14"/>
+          <circle id="R3" cx="125" cy="35"   r="14"/>
+          <circle id="R4" cx="125" cy="100"  r="14"/>
+        </g>
+        <g id="n-grey" fill="#C2C8C9">
+          <circle id="T0" cx="0" cy="-135" r="14"/>
+          <circle id="T1" cx="0" cy="-65"  r="14"/>
+          <circle id="T2" cx="0" cy="10"   r="14"/>
+          <circle id="B0" cx="0" cy="135"  r="14"/>
+        </g>
+      </g>
+    </g>
+
+    <g id="word" text-anchor="middle">
+      <text id="peculiar" x="540" y="585" font-size="92" textLength="780" lengthAdjust="spacing" fill="#F7F8F9">PECULIAR</text>
+      <text id="ailabs" x="540" y="655" font-size="38" textLength="380" lengthAdjust="spacing"><tspan fill="#2EDBD5">AI</tspan><tspan dx="44" fill="#F0907A">LABS</tspan></text>
+    </g>
+
+    <g id="tag" text-anchor="middle" font-weight="600" font-size="46">
+      <text id="tag1" x="540" y="920" fill="#F7F8F9">Building AI that's <tspan fill="#2EDBD5">different.</tspan></text>
+      <text id="tag2" x="540" y="985" fill="#F7F8F9">Solutions that make a <tspan fill="#F0907A">difference.</tspan></text>
+    </g>
+
+    <g id="foot" font-weight="600" font-size="28" fill="#F7F8F9">
+      <g id="f-ai" transform="translate(300 1720)"><circle cx="-58" cy="-8" r="9" fill="none" stroke="#2EDBD5" stroke-width="2"/><circle cx="-58" cy="-8" r="4" fill="#F0907A"/><text x="-38" y="0">AI Engineering</text></g>
+      <g id="f-ml" transform="translate(770 1720)"><circle cx="-58" cy="-8" r="9" fill="none" stroke="#2EDBD5" stroke-width="2"/><circle cx="-58" cy="-8" r="4" fill="#F0907A"/><text x="-38" y="0">Machine Learning</text></g>
+      <g id="f-di" transform="translate(300 1790)"><circle cx="-58" cy="-8" r="9" fill="none" stroke="#2EDBD5" stroke-width="2"/><circle cx="-58" cy="-8" r="4" fill="#F0907A"/><text x="-38" y="0">Data Intelligence</text></g>
+      <g id="f-cs" transform="translate(770 1790)"><circle cx="-58" cy="-8" r="9" fill="none" stroke="#2EDBD5" stroke-width="2"/><circle cx="-58" cy="-8" r="4" fill="#F0907A"/><text x="-38" y="0">Custom Solutions</text></g>
+    </g>
+  </g>
+</svg>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+'use strict';
+const DUR = 10;
+const C = { bg:'#070A0C', teal:'#2EDBD5', coral:'#F0907A', grey:'#C2C8C9', white:'#F7F8F9', ink:'#8A9496' };
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+
+// seeded particles along the arc visible in the source still
+let seed=42; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+const particles=[];
+const P_N=380;
+function makeParticles(){
+  const g=$('particles'); g.innerHTML='';
+  for(let i=0;i<P_N;i++){
+    const t=Math.pow(rnd(),0.9); // denser bottom
+    // quadratic bezier (1080,0) -> (1080,1000) -> (80,1550)
+    const x= (1-t)*(1-t)*1080 + 2*(1-t)*t*980 + t*t*80;
+    const y= (1-t)*(1-t)*(-20) + 2*(1-t)*t*950 + t*t*1550;
+    const jx=(rnd()-.5)*42, jy=(rnd()-.5)*42;
+    // color lerp coral -> teal
+    const lerp=(a,b,u)=>Math.round(a+(b-a)*u);
+    const cr=lerp(240,46,t), cg=lerp(144,219,t), cb=lerp(122,213,t);
+    const r=1.2+rnd()*3.2;
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',(x+jx).toFixed(1)); c.setAttribute('cy',(y+jy).toFixed(1));
+    c.setAttribute('r',r.toFixed(1));
+    c.setAttribute('fill',`rgb(${cr},${cg},${cb})`);
+    c.setAttribute('opacity','0.9');
+    g.appendChild(c);
+    particles.push({el:c,bx:x+jx,by:y+jy,r,phase:rnd()*Math.PI*2,speed:0.6+rnd()*0.8, amp:6+rnd()*10, tw:0.5+rnd()*0.5});
+  }
+}
+makeParticles();
+
+const nodes=[...document.querySelectorAll('#nodes circle')].map(el=>({el, off:(+el.getAttribute('cx')+125)/250}));
+const edges=[...document.querySelectorAll('#edges line')].map(el=>({el, off:((+el.getAttribute('x1'))+(+el.getAttribute('x2'))+250)/500}));
+
+const tl=gsap.timeline({paused:true,repeat:-1});
+function build(){
+  gsap.set('#logo',{transformOrigin:'50% 50%'});
+  // single GSAP clock; every visual is a closed function of t in draw()
+  tl.set({}, {}, DUR);
+  tl.eventCallback('onUpdate',()=>draw(tl.time()));
+}
+function draw(t){
+  // pure function of t: all terms use integer multiples of 2*pi*t/DUR, so t=0 == t=DUR
+  const ph = (t/DUR)*Math.PI*2;
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    const floatY = Math.sin(ph*Math.round(p.speed*2) + p.phase)*p.amp;
+    const swayX = Math.cos(ph + p.phase)*p.amp*0.5;
+    p.el.setAttribute('cx',(p.bx+swayX).toFixed(1));
+    p.el.setAttribute('cy',(p.by+floatY).toFixed(1));
+    p.el.setAttribute('opacity',(0.55 + Math.abs(Math.sin(ph + p.phase))*0.45).toFixed(2));
+  }
+  // logo: two left-to-right pulse waves per loop across nodes, edges shimmer behind them
+  for(const n of nodes){
+    const k=Math.pow(Math.max(0,Math.sin(2*ph - n.off*Math.PI)),4);
+    n.el.setAttribute('r',(14*(1+0.32*k)).toFixed(2));
+  }
+  for(const e of edges){
+    e.el.setAttribute('opacity',(0.72+0.28*Math.sin(2*ph - e.off*Math.PI + 0.6)).toFixed(3));
+  }
+  gsap.set('#logo',{scale:1+Math.sin(ph)*0.035});
+}
+
+window.anim={
+  tl, duration:DUR,
+  seek(t){t=Math.min(DUR,Math.max(0,t)); tl.pause(); tl.time(t,false); draw(t);},
+  play(from=0){tl.time(from); tl.play();},
+  pause(){tl.pause();}
+};
+
+const qs=new URLSearchParams(location.search);
+const fontsReady=Promise.race([Promise.all([document.fonts.load('400 100px "Michroma"','PECULIAR'), document.fonts.load('600 46px "Inter"','Building'), document.fonts.ready]), new Promise(r=>setTimeout(r,4000))]);
+fontsReady.then(()=>{build(); anim.seek(0); if(qs.has('t')) anim.seek(parseFloat(qs.get('t'))); else if(!qs.has('external')) tl.play(0); document.documentElement.dataset.ready='1';});
+})();
+</script>
+</body>
+</html>
